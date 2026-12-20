@@ -1,0 +1,8 @@
+{
+  "name": "DairyFlow AI",
+  "description": "A modern dark-mode dairy shop dashboard and AI assistant for rates, udhaar khata, daily sales, and shop policy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

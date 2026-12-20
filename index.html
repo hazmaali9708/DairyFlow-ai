@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DairyFlow AI — MCP Dairy Suite</title>
+  <meta name="description" content="A modern dark-mode dairy shop dashboard and AI assistant for rates, udhaar khata, daily sales, and shop policy." />
+  <meta property="og:title" content="DairyFlow AI — MCP Dairy Suite" />
+  <meta property="og:description" content="Ek chat se rates, khata, udhaar, daily sales aur shop policy. Powered by an MCP server on n8n." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#FBF8F1" />
+
+  <!-- Google Fonts: Inter (only external library used) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DairyFlow AI — Warm Premium Dairy Theme Tokens
+       ===================================================================== */
+    :root {
+      --bg-cream: #FBF8F1;
+      --bg-cream-alt: #F4EFE3;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F7F3E8;
+
+      --forest: #1F3D2B;
+      --forest-hover: #294F38;
+      --forest-soft: #E9F0EB;
+      --forest-text-muted: #4E6356;
+      --text-muted: #6C7D72;
+
+      --gold: #D9A441;
+      --gold-soft: #FCF4E1;
+      --gold-border: #E8CC88;
+      --gold-text: #835B0E;
+
+      --border: #E6DEC9;
+      --border-strong: #D6CCB2;
+
+      --active-green: #16A34A;
+      --active-green-soft: #ECFDF3;
+      --active-green-border: #BBF7D0;
+      --active-green-text: #166534;
+
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --error-text: #991B1B;
+      --error-btn-bg: #FEE2E2;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 2px 8px rgba(31, 61, 43, 0.045);
+      --shadow-md: 0 8px 24px rgba(31, 61, 43, 0.07);
+      --shadow-drawer: 0 12px 32px rgba(31, 61, 43, 0.11);
+
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --container-max: 1240px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-cream);
+      color: var(--forest);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Scrollbars */
+    .scrollable {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(31, 61, 43, 0.2) transparent;
+    }
+    .scrollable::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollable::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollable::-webkit-scrollbar-thumb {
+      background: rgba(31, 61, 43, 0.18);
+      border-radius: var(--radius-pill);
+    }
+    .scrollable::-webkit-scrollbar-thumb:hover {
+      background: rgba(31, 61, 43, 0.32);
+    }
+
+    /* =====================================================================
+       Top Navigation Bar
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(251, 248, 241, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 66px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--forest);
+      color: var(--bg-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(31, 61, 43, 0.18);
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--forest);
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-cream-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--forest-text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+    }
+
+    .nav-tab:hover {
+      color: var(--forest);
+    }
+
+    .nav-tab.is-active {
+      background: var(--bg-card);
+      color: var(--forest);
+      box-shadow: 0 1px 4px rgba(31, 61, 43, 0.09);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .settings-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s var(--ease), background 0.16s var(--ease);
+    }
+
+    .settings-toggle:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .settings-toggle.is-open {
+      border-color: var(--forest);
+      background: var(--forest-soft);
+    }
+
+    .mock-indicator-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .settings-toggle.has-mock .mock-indicator-dot {
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       Collapsible Settings Drawer
+       ===================================================================== */
+    .settings-drawer-wrap {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .settings-drawer {
+      display: none;
+      margin-top: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-drawer);
+      padding: 18px 20px;
+      animation: fadeSlideIn 0.2s var(--ease) both;
+    }
+
+    .settings-drawer.is-open {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--forest-text-muted);
+    }
+
+    .field-link-btn {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--gold-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--forest);
+      font-size: 13px;
+      transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(31, 61, 43, 0.1);
+    }
+
+    .text-input[readonly] {
+      color: var(--forest-text-muted);
+      background: var(--bg-subtle);
+    }
+
+    .btn-secondary {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--forest);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--forest);
+    }
+
+    .toggle-card {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: var(--radius-pill);
+      background: #CFC6B2;
+      transition: background 0.18s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s var(--ease);
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .toggle-input:checked + .toggle-switch {
+      background: var(--forest);
+    }
+
+    .toggle-input:checked + .toggle-switch::after {
+      transform: translateX(16px);
+    }
+
+    .toggle-input:focus-visible + .toggle-switch {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .settings-note {
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       Main Page Container & Transitions
+       ===================================================================== */
+    .main-container {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    .page-view {
+      display: none;
+    }
+
+    .page-view.is-active {
+      display: block;
+      animation: fadeSlideIn 0.24s var(--ease) both;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =====================================================================
+       PAGE 1: MCP Services (Overview)
+       ===================================================================== */
+    .hero-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-strip::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--forest), var(--gold));
+    }
+
+    .hero-copy {
+      max-width: 720px;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-text);
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--forest);
+      text-wrap: balance;
+    }
+
+    .hero-desc {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--forest-text-muted);
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 0;
+      background: var(--forest);
+      color: var(--bg-cream);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(31, 61, 43, 0.2);
+      transition: background 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(31, 61, 43, 0.24);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--forest);
+      letter-spacing: -0.01em;
+    }
+
+    .section-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* 2-Column Compact MCP Tool Matrix */
+    .tool-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .tool-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+
+    .tool-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-card:active {
+      transform: translateY(0);
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+
+    .tool-card:hover .tool-icon {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--bg-cream);
+    }
+
+    .tool-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--forest);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tool-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--active-green-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .active-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--active-green);
+      flex-shrink: 0;
+    }
+
+    .tool-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--forest-text-muted);
+      line-height: 1.45;
+    }
+
+    /* Compact Architecture Flow Bar */
+    .flow-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .flow-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flow-node {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--forest);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .flow-node.is-accent {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold-text);
+    }
+
+    .flow-node.is-forest {
+      background: var(--forest-soft);
+      border-color: rgba(31, 61, 43, 0.22);
+      color: var(--forest);
+    }
+
+    .flow-arrow {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .overview-footer-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 2px 0;
+    }
+
+    .overview-footer-note {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       PAGE 2: AI Assistant Desk (65% Chat / 35% Live Inspector)
+       ===================================================================== */
+    .desk-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.86fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Chat Card (65%) */
+    .chat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 122px);
+      min-height: 540px;
+      max-height: 820px;
+      overflow: hidden;
+    }
+
+    .chat-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .chat-head-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--forest-soft);
+      border: 1px solid rgba(31, 61, 43, 0.14);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--forest);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold-text);
+    }
+
+    .clear-chat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--forest-text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+    }
+
+    .clear-chat-btn:hover {
+      background: var(--bg-cream-alt);
+      border-color: var(--border-strong);
+      color: var(--forest);
+    }
+
+    .chat-thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #FAF7F0;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: min(640px, 88%);
+      animation: fadeSlideIn 0.2s var(--ease) both;
+    }
+
+    .msg-row.is-user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.is-assistant,
+    .msg-row.is-error,
+    .msg-row.is-typing {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      box-shadow: 0 2px 6px rgba(31, 61, 43, 0.05);
+    }
+
+    .msg-row.is-user .msg-bubble {
+      background: var(--forest);
+      color: #FBF8F1;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-row.is-assistant .msg-bubble {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--forest);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-row.is-error .msg-bubble {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .confirm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .msg-time {
+      margin-top: 4px;
+      padding: 0 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Markdown Styles inside Assistant Bubble */
+    .md-body > :first-child { margin-top: 0; }
+    .md-body > :last-child { margin-bottom: 0; }
+    .md-body p { margin: 0 0 8px; }
+    .md-body strong { font-weight: 700; color: var(--forest); }
+    .md-body ul,
+    .md-body ol {
+      margin: 6px 0 9px;
+      padding-left: 20px;
+    }
+    .md-body li { margin: 3px 0; }
+    .md-body li::marker { color: var(--gold); font-weight: 700; }
+    .md-body h1,
+    .md-body h2,
+    .md-body h3,
+    .md-body h4 {
+      margin: 10px 0 5px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+    .md-body code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+    .md-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 10px 0;
+    }
+
+    .md-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-card);
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      min-width: 240px;
+    }
+    .md-table th,
+    .md-table td {
+      padding: 8px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .md-table th {
+      background: var(--bg-subtle);
+      font-weight: 600;
+      color: var(--forest);
+      white-space: nowrap;
+    }
+    .md-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Error Bubble */
+    .error-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .error-desc {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .retry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #FCA5A5;
+      background: var(--error-btn-bg);
+      color: var(--error-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s var(--ease);
+    }
+    .retry-btn:hover:not(:disabled) {
+      background: #FECACA;
+    }
+    .retry-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Typing Indicator */
+    .typing-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 15px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      border-bottom-left-radius: 4px;
+    }
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--forest);
+      opacity: 0.35;
+      animation: dotBounce 1.15s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.3; }
+      40% { transform: translateY(-4px); opacity: 1; background: var(--gold); }
+    }
+    .typing-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Composer Area */
+    .composer-wrap {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-cream);
+      color: var(--forest);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-cream);
+      padding: 6px 6px 6px 13px;
+      transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+    }
+
+    .composer-form:focus-within {
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(31, 61, 43, 0.08);
+    }
+
+    .composer-form.is-prefilled {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.25);
+    }
+
+    .composer-form.is-disabled {
+      opacity: 0.65;
+    }
+
+    .composer-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--forest);
+      font-size: 14px;
+      line-height: 1.45;
+      resize: none;
+      min-height: 24px;
+      max-height: 120px;
+      padding: 6px 0;
+      outline: none;
+    }
+
+    .composer-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 9px;
+      border: 0;
+      background: var(--forest);
+      color: var(--bg-cream);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s var(--ease), opacity 0.15s var(--ease);
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--forest-hover);
+    }
+
+    .send-btn:disabled {
+      background: #C9D2CB;
+      color: #5C6B60;
+      cursor: not-allowed;
+    }
+
+    .composer-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       Right Column: Live Inspector Card (35%)
+       ===================================================================== */
+    .inspector-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .inspector-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .inspector-section {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-section:last-child {
+      border-bottom: 0;
+    }
+
+    .inspector-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--forest-text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .customer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .customer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .customer-field {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .customer-key {
+      font-weight: 600;
+      color: var(--forest);
+      line-height: 1.2;
+    }
+
+    .customer-val {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .state-pill {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .state-pill.is-collected {
+      background: var(--active-green-soft);
+      border: 1px solid var(--active-green-border);
+      color: var(--active-green-text);
+    }
+
+    .state-pill.is-missing {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .state-pill.is-none {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .state-pill.is-awaiting {
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-text);
+    }
+
+    .state-pill.is-confirmed {
+      background: var(--active-green-soft);
+      border: 1px solid var(--active-green-border);
+      color: var(--active-green-text);
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tool-readout {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--forest);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .latency-pill {
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--forest-soft);
+      border: 1px solid rgba(31, 61, 43, 0.14);
+      color: var(--forest);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .confirm-status-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .confirm-status-box.is-awaiting {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .confirm-status-box.is-confirmed {
+      background: var(--active-green-soft);
+      border-color: var(--active-green-border);
+    }
+
+    .confirm-note {
+      margin: 7px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Collapsible Raw JSON Drawer inside Inspector */
+    .json-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-cream);
+      color: var(--forest);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s var(--ease);
+    }
+
+    .json-toggle-btn:hover {
+      background: var(--bg-cream-alt);
+    }
+
+    .json-chevron {
+      transition: transform 0.18s var(--ease);
+    }
+
+    .json-toggle-btn[aria-expanded="true"] .json-chevron {
+      transform: rotate(180deg);
+    }
+
+    .json-drawer {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .json-drawer.is-open {
+      display: block;
+    }
+
+    .json-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--forest);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--forest);
+    }
+
+    .json-pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #1A2B20;
+      color: #F4EFE3;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      max-height: 250px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* =====================================================================
+       Responsive Rules (Tablet & Mobile)
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .desk-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-card {
+        height: 68dvh;
+        min-height: 480px;
+        max-height: none;
+      }
+
+      .hero-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px 24px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        display: none;
+      }
+
+      .nav-tabs {
+        order: 3;
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .nav-tab {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+
+      .settings-drawer-wrap {
+        padding: 0 14px;
+      }
+
+      .main-container {
+        padding: 16px 14px 28px;
+      }
+
+      .tool-matrix {
+        grid-template-columns: 1fr;
+      }
+
+      .overview-footer-cta {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .chat-thread {
+        padding: 14px;
+      }
+
+      .msg-row {
+        max-width: 93%;
+      }
+
+      .quick-chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .quick-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .composer-meta {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================================================================
+       TOP NAVIGATION BAR
+       =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            <path d="M9.5 14.8a3.2 3.2 0 0 0 5 0" stroke="#D9A441"></path>
+          </svg>
+        </div>
+        <span class="brand-name">DairyFlow AI</span>
+        <span class="brand-badge">MCP Dairy Suite</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Primary pages">
+        <button id="tabServices" class="nav-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="pageServices">
+          1. MCP Services
+        </button>
+        <button id="tabDesk" class="nav-tab" type="button" role="tab" aria-selected="false" aria-controls="pageDesk">
+          2. AI Assistant Desk
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="settingsToggleBtn" class="settings-toggle" type="button" aria-expanded="false" aria-controls="settingsDrawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+          <span class="mock-indicator-dot" title="Mock Demo Mode is active" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       COMPACT SETTINGS DRAWER (Collapsed by default)
+       =================================================================== -->
+  <div class="settings-drawer-wrap">
+    <section id="settingsDrawer" class="settings-drawer" aria-label="Connection settings">
+      <div class="settings-grid">
+        <div class="field-group">
+          <div class="field-label">
+            <label for="webhookUrlInput">Webhook URL (n8n)</label>
+            <button id="resetWebhookBtn" class="field-link-btn" type="button">Reset default</button>
+          </div>
+          <input id="webhookUrlInput" class="text-input mono" type="url" placeholder="https://.../webhook/dairyflow" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="sessionIdInput">Session ID</label>
+          <div class="field-row">
+            <input id="sessionIdInput" class="text-input mono" type="text" readonly />
+            <button id="newSessionBtn" class="btn-secondary" type="button">New session</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Demo fallback</span>
+          <label class="toggle-card" for="mockModeToggle">
+            <input id="mockModeToggle" class="toggle-input" type="checkbox" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>Mock / Offline Demo Mode</span>
+          </label>
+        </div>
+      </div>
+
+      <p class="settings-note">
+        <span>Minimal payload only: <code class="mono">{ "chatInput": "...", "sessionId": "..." }</code> — no system prompt or API keys in the browser.</span>
+        <span id="settingsSavedNote">Stored in localStorage</span>
+      </p>
+    </section>
+  </div>
+
+  <!-- ===================================================================
+       MAIN CONTENT AREA (2 Pages)
+       =================================================================== -->
+  <main class="main-container">
+    <!-- =================================================================
+         PAGE 1: MCP Services (Overview)
+         ================================================================= -->
+    <section id="pageServices" class="page-view is-active" role="tabpanel" aria-labelledby="tabServices">
+      <div class="hero-strip">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span>Dairy Shop Operations · Capstone Demo</span>
+          </div>
+          <h1 class="hero-title">DairyFlow AI — MCP Server Dashboard</h1>
+          <p class="hero-desc">
+            Ek chat se rates, khata, udhaar, daily sales aur shop policy. Powered by an MCP server on n8n.
+          </p>
+        </div>
+        <button id="heroOpenDeskBtn" class="btn-primary" type="button">
+          <span>Open AI Assistant Desk</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">MCP Tool Matrix</h2>
+        <span class="section-hint">Click any tool to open the desk with a pre-filled prompt</span>
+      </div>
+
+      <div id="toolMatrix" class="tool-matrix"></div>
+
+      <div class="flow-bar" aria-label="Architecture request flow">
+        <span class="flow-label">END-TO-END MCP FLOW</span>
+        <div class="flow-steps">
+          <span class="flow-node">User message</span>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <span class="flow-node is-forest">AI Agent</span>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <span class="flow-node is-forest">MCP Server</span>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <span class="flow-node">Google Sheets / PDF / Web</span>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <span class="flow-node is-accent">Confirmation</span>
+          <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+          <span class="flow-node">Calendar &amp; Email</span>
+        </div>
+      </div>
+
+      <div class="overview-footer-cta">
+        <span class="overview-footer-note">Emails and calendar reminders always require explicit user confirmation before sending.</span>
+        <button id="footerOpenDeskBtn" class="btn-primary" type="button">
+          <span>Open AI Assistant Desk &rarr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         PAGE 2: AI Assistant Desk (65% Chat / 35% Live Inspector)
+         ================================================================= -->
+    <section id="pageDesk" class="page-view" role="tabpanel" aria-labelledby="tabDesk">
+      <div class="desk-grid">
+        <!-- Left Column (65%): Chat Thread -->
+        <div class="chat-card" aria-label="AI Assistant chat">
+          <div class="chat-head">
+            <div class="chat-head-left">
+              <div class="chat-avatar" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="chat-title">DairyFlow Assistant</h2>
+                <div class="chat-subtitle">
+                  <span class="active-dot" aria-hidden="true"></span>
+                  <span id="connectionModeLabel">Live n8n webhook</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="clearChatBtn" class="clear-chat-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+              </svg>
+              <span>Clear chat</span>
+            </button>
+          </div>
+
+          <div id="chatThread" class="chat-thread scrollable" aria-live="polite"></div>
+
+          <div class="composer-wrap">
+            <div id="quickChips" class="quick-chips" role="group" aria-label="Quick test prompts"></div>
+
+            <form id="chatForm" class="composer-form" autocomplete="off">
+              <textarea
+                id="chatInput"
+                class="composer-input"
+                rows="1"
+                placeholder="Roman Urdu ya English me message likhein..."
+                aria-label="Message input"
+              ></textarea>
+              <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message">
+                <span>Send</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+
+            <div class="composer-meta">
+              <span>Enter to send · Shift+Enter for new line</span>
+              <span>Timeout: 60s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (35%): Live Inspector Card -->
+        <aside class="inspector-card" aria-label="Live Inspector">
+          <div class="inspector-head">
+            <div>
+              <h3 class="inspector-title">Live Inspector</h3>
+              <div class="inspector-sub">Real-time conversation signals</div>
+            </div>
+            <span id="inspectorModeBadge" class="state-pill is-none">Live</span>
+          </div>
+
+          <!-- Customer Details Status -->
+          <div class="inspector-section">
+            <div class="inspector-label">
+              <span>Customer Details</span>
+              <span id="customerProgress" class="tabular">0 / 3 Collected</span>
+            </div>
+            <div class="customer-list">
+              <div class="customer-row">
+                <div class="customer-field">
+                  <span class="customer-key">Name</span>
+                  <span id="custNameVal" class="customer-val">Not provided yet</span>
+                </div>
+                <span id="custNamePill" class="state-pill is-missing">Missing</span>
+              </div>
+              <div class="customer-row">
+                <div class="customer-field">
+                  <span class="customer-key">Phone</span>
+                  <span id="custPhoneVal" class="customer-val">Not provided yet</span>
+                </div>
+                <span id="custPhonePill" class="state-pill is-missing">Missing</span>
+              </div>
+              <div class="customer-row">
+                <div class="customer-field">
+                  <span class="customer-key">Address</span>
+                  <span id="custAddressVal" class="customer-val">Not provided yet</span>
+                </div>
+                <span id="custAddressPill" class="state-pill is-missing">Missing</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Last Tool & Latency -->
+          <div class="inspector-section">
+            <div class="inspector-label">
+              <span>Last Tool Used</span>
+              <span>Latency</span>
+            </div>
+            <div class="telemetry-grid">
+              <div id="lastToolReadout" class="tool-readout">—</div>
+              <div id="latencyPill" class="latency-pill">— ms</div>
+            </div>
+          </div>
+
+          <!-- Confirmation Status -->
+          <div class="inspector-section">
+            <div class="inspector-label">
+              <span>Confirmation Status</span>
+              <span>Safety gate</span>
+            </div>
+            <div id="confirmBox" class="confirm-status-box">
+              <span id="confirmLabelText">No pending action</span>
+              <span id="confirmStatusPill" class="state-pill is-none">None</span>
+            </div>
+            <p class="confirm-note">
+              Frontend never sends emails or calendar invites automatically. Replies referencing them display a Confirmation Required badge.
+            </p>
+          </div>
+
+          <!-- Collapsible Raw JSON Drawer -->
+          <div class="inspector-section">
+            <button id="jsonToggleBtn" class="json-toggle-btn" type="button" aria-expanded="false" aria-controls="jsonDrawer">
+              <span>Raw JSON Payload &amp; Response</span>
+              <svg class="json-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="jsonDrawer" class="json-drawer">
+              <div class="json-toolbar">
+                <span>Last exchange</span>
+                <button id="copyJsonBtn" class="copy-btn" type="button">Copy JSON</button>
+              </div>
+              <pre id="jsonPre" class="json-pre">No request sent yet.</pre>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       CONFIG — Change the DEFAULT webhook URL here!
+       Users can also override it at runtime inside the top Settings drawer
+       (stored in localStorage under dairyflow_webhook_url).
+       ===================================================================== */
+    const DEFAULT_WEBHOOK_URL = "https://hamzaali2512.app.n8n.cloud/webhook/dairyflow";
+
+    const STORAGE_KEYS = {
+      webhookUrl: "dairyflow_webhook_url",
+      sessionId: "dairyflow_session_id",
+      mockMode: "dairyflow_mock_mode"
+    };
+
+    const REQUEST_TIMEOUT_MS = 60000;
+    const WELCOME_MESSAGE =
+      "Assalam o Alaikum! Main DairyFlow assistant hoon. Rates, khata, udhaar, daily sales ya shop policy ke baare me poochein.";
+
+    /* =====================================================================
+       MCP Tool Matrix Data (Page 1)
+       ===================================================================== */
+    const MCP_TOOLS = [
+      {
+        name: "get_rates",
+        desc: "Product rates from Google Sheets",
+        prompt: "Sab rates dikhao",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>`
+      },
+      {
+        name: "search_policy",
+        desc: "Shop policy Q&A from PDF (Vector Store RAG)",
+        prompt: "Shop policy batao",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`
+      },
+      {
+        name: "save_customer",
+        desc: "Save new customer details (name, phone, address, note)",
+        prompt: "Naya customer save karna hai",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>`
+      },
+      {
+        name: "add_udhaar / get_udhaar",
+        desc: "Walk-in customers' udhaar khata",
+        prompt: "Udhaar khata dikhao",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`
+      },
+      {
+        name: "add_daily_summary / get_daily_summary",
+        desc: "Milk received, sales and cash in hand",
+        prompt: "Aaj ka summary dikhao",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>`
+      },
+      {
+        name: "Calculator",
+        desc: "Bills, totals and balances",
+        prompt: "Bill calculate karo",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="11" x2="8.01" y2="11"></line><line x1="12" y1="11" x2="12.01" y2="11"></line><line x1="16" y1="11" x2="16.01" y2="11"></line><line x1="8" y1="15" x2="8.01" y2="15"></line><line x1="12" y1="15" x2="12.01" y2="15"></line><line x1="16" y1="15" x2="16.01" y2="15"></line></svg>`
+      },
+      {
+        name: "Tavily Search",
+        desc: "Latest dairy market information",
+        prompt: "Aaj milk ke latest market rates kya hain?",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`
+      },
+      {
+        name: "Wikipedia",
+        desc: "General background knowledge",
+        prompt: "Desi ghee aur makhan ke nutrition me kya farq hai?",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`
+      },
+      {
+        name: "Google Calendar",
+        desc: "Reminders and due dates",
+        prompt: "Kal subah 10 baje payment reminder set karna hai",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`
+      },
+      {
+        name: "Gmail",
+        desc: "Send bills and reminders (after confirmation)",
+        prompt: "Customer ko bill email karna hai",
+        icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>`
+      }
+    ];
+
+    const QUICK_CHIPS = [
+      "Sab rates",
+      "Shop timing",
+      "Aaj ka summary",
+      "Udhaar khata",
+      "Bill calculate karo"
+    ];
+
+    /* =====================================================================
+       DOM References
+       ===================================================================== */
+    const tabServices = document.getElementById("tabServices");
+    const tabDesk = document.getElementById("tabDesk");
+    const pageServices = document.getElementById("pageServices");
+    const pageDesk = document.getElementById("pageDesk");
+    const heroOpenDeskBtn = document.getElementById("heroOpenDeskBtn");
+    const footerOpenDeskBtn = document.getElementById("footerOpenDeskBtn");
+
+    const settingsToggleBtn = document.getElementById("settingsToggleBtn");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+    const webhookUrlInput = document.getElementById("webhookUrlInput");
+    const resetWebhookBtn = document.getElementById("resetWebhookBtn");
+    const sessionIdInput = document.getElementById("sessionIdInput");
+    const newSessionBtn = document.getElementById("newSessionBtn");
+    const mockModeToggle = document.getElementById("mockModeToggle");
+    const settingsSavedNote = document.getElementById("settingsSavedNote");
+
+    const toolMatrix = document.getElementById("toolMatrix");
+    const connectionModeLabel = document.getElementById("connectionModeLabel");
+    const inspectorModeBadge = document.getElementById("inspectorModeBadge");
+
+    const chatThread = document.getElementById("chatThread");
+    const quickChips = document.getElementById("quickChips");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+
+    const customerProgress = document.getElementById("customerProgress");
+    const custNameVal = document.getElementById("custNameVal");
+    const custNamePill = document.getElementById("custNamePill");
+    const custPhoneVal = document.getElementById("custPhoneVal");
+    const custPhonePill = document.getElementById("custPhonePill");
+    const custAddressVal = document.getElementById("custAddressVal");
+    const custAddressPill = document.getElementById("custAddressPill");
+
+    const lastToolReadout = document.getElementById("lastToolReadout");
+    const latencyPill = document.getElementById("latencyPill");
+    const confirmBox = document.getElementById("confirmBox");
+    const confirmLabelText = document.getElementById("confirmLabelText");
+    const confirmStatusPill = document.getElementById("confirmStatusPill");
+
+    const jsonToggleBtn = document.getElementById("jsonToggleBtn");
+    const jsonDrawer = document.getElementById("jsonDrawer");
+    const jsonPre = document.getElementById("jsonPre");
+    const copyJsonBtn = document.getElementById("copyJsonBtn");
+
+    /* =====================================================================
+       Application State
+       ===================================================================== */
+    let isLoading = false;
+    let activeAbortController = null;
+    let typingRowEl = null;
+    let lastFailedMessage = "";
+    let lastExchangeJson = "";
+
+    let customerState = {
+      name: "",
+      phone: "",
+      address: ""
+    };
+
+    // Confirmation state: "none" | "awaiting" | "confirmed"
+    let confirmationState = "none";
+
+    /* =====================================================================
+       Persistent Settings (localStorage)
+       ===================================================================== */
+    function generateSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "df-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    let webhookUrl = safeGetStorage(STORAGE_KEYS.webhookUrl) || DEFAULT_WEBHOOK_URL;
+    let sessionId = safeGetStorage(STORAGE_KEYS.sessionId) || generateSessionId();
+    let mockMode = safeGetStorage(STORAGE_KEYS.mockMode) === "true";
+
+    safeSetStorage(STORAGE_KEYS.sessionId, sessionId);
+
+    function syncSettingsUI() {
+      webhookUrlInput.value = webhookUrl;
+      sessionIdInput.value = sessionId;
+      mockModeToggle.checked = mockMode;
+      settingsToggleBtn.classList.toggle("has-mock", mockMode);
+      connectionModeLabel.textContent = mockMode ? "Mock / Offline Demo Mode" : "Live n8n webhook";
+      inspectorModeBadge.textContent = mockMode ? "Mock Demo" : "Live";
+      inspectorModeBadge.className = mockMode ? "state-pill is-awaiting" : "state-pill is-collected";
+    }
+
+    function flashSettingsNote(msg) {
+      settingsSavedNote.textContent = msg;
+      clearTimeout(flashSettingsNote._timer);
+      flashSettingsNote._timer = setTimeout(() => {
+        settingsSavedNote.textContent = "Stored in localStorage";
+      }, 1800);
+    }
+
+    /* =====================================================================
+       Helpers: Time, HTML Escape, Safe Simple Markdown Renderer
+       ===================================================================== */
+    function formatTime(date) {
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInlineMarkdown(escapedLine) {
+      let out = escapedLine.replace(/`([^`]+)`/g, "<code>$1</code>");
+      out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+      out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+      return out;
+    }
+
+    function splitTableCells(line) {
+      return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+    }
+
+    function isTableSeparator(line) {
+      const trimmed = line.trim();
+      if (!trimmed.includes("|") && !trimmed.includes("-")) return false;
+      const cells = splitTableCells(trimmed);
+      return cells.length >= 2 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+    }
+
+    function renderMarkdown(rawText) {
+      const lines = String(rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      const out = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        // Table
+        if (i + 1 < lines.length && trimmed.includes("|") && isTableSeparator(lines[i + 1])) {
+          const headers = splitTableCells(lines[i]);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+            rows.push(splitTableCells(lines[i]));
+            i++;
+          }
+          let html = `<div class="md-table-wrap"><table class="md-table"><thead><tr>`;
+          headers.forEach((h) => {
+            html += `<th>${formatInlineMarkdown(escapeHtml(h))}</th>`;
+          });
+          html += `</tr></thead><tbody>`;
+          rows.forEach((row) => {
+            html += `<tr>`;
+            headers.forEach((_, idx) => {
+              html += `<td>${formatInlineMarkdown(escapeHtml(row[idx] !== undefined ? row[idx] : ""))}</td>`;
+            });
+            html += `</tr>`;
+          });
+          html += `</tbody></table></div>`;
+          out.push(html);
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          out.push("<hr />");
+          i++;
+          continue;
+        }
+
+        // Heading
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          const level = hMatch[1].length;
+          out.push(`<h${level}>${formatInlineMarkdown(escapeHtml(hMatch[2]))}</h${level}>`);
+          i++;
+          continue;
+        }
+
+        // Bullet list
+        if (/^[-*•]\s+/.test(trimmed)) {
+          let html = "<ul>";
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            html += `<li>${formatInlineMarkdown(escapeHtml(lines[i].trim().replace(/^[-*•]\s+/, "")))}</li>`;
+            i++;
+          }
+          html += "</ul>";
+          out.push(html);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(trimmed)) {
+          let html = "<ol>";
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            html += `<li>${formatInlineMarkdown(escapeHtml(lines[i].trim().replace(/^\d+\.\s+/, "")))}</li>`;
+            i++;
+          }
+          html += "</ol>";
+          out.push(html);
+          continue;
+        }
+
+        // Paragraph with line breaks
+        const para = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() !== "" &&
+          !/^[-*•]\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim()) &&
+          !/^#{1,4}\s+/.test(lines[i].trim()) &&
+          !(i + 1 < lines.length && lines[i].includes("|") && isTableSeparator(lines[i + 1]))
+        ) {
+          para.push(formatInlineMarkdown(escapeHtml(lines[i])));
+          i++;
+        }
+        out.push(`<p>${para.join("<br />")}</p>`);
+      }
+
+      return out.join("");
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        chatThread.scrollTop = chatThread.scrollHeight;
+      });
+    }
+
+    /* =====================================================================
+       Inspector Intelligence: Customer Details, Tool Guess, Confirmation
+       ===================================================================== */
+    function detectCustomerDetails(text) {
+      const s = String(text || "");
+
+      // Phone (Pakistani 03xx-xxxxxxx / +92xxxxxxxxxx / general 10-12 digits)
+      const phoneMatch = s.match(/(?:\+92|0)3\d{2}[-\s]?\d{7}\b|\b\d{4}[-\s]?\d{7}\b/);
+      if (phoneMatch) {
+        customerState.phone = phoneMatch[0].trim();
+      }
+
+      // Name heuristics (English & Roman Urdu)
+      const nameMatch = s.match(/(?:my name is|mera naam|naam|name)\s*[:=-]?\s*([A-Za-z][A-Za-z\s]{1,30}?)(?=[,\n.;]|phone|number|address|pata|hai|$)/i);
+      if (nameMatch && nameMatch[1].trim().length >= 2) {
+        customerState.name = nameMatch[1].trim();
+      }
+
+      // Address heuristics
+      const addrMatch = s.match(/(?:address|pata|addr)\s*[:=-]\s*([^\n;]+)|((?:house|flat|plot|street|gali|block|sector|mohalla)\s*[#]?\s*[A-Za-z0-9\-\s,/]{3,50})/i);
+      if (addrMatch) {
+        const val = (addrMatch[1] || addrMatch[2] || "").trim().replace(/[.,]+$/, "");
+        if (val.length >= 4) {
+          customerState.address = val;
+        }
+      }
+
+      renderCustomerInspector();
+    }
+
+    function renderCustomerInspector() {
+      let count = 0;
+
+      function updateField(valEl, pillEl, value) {
+        if (value) {
+          count++;
+          valEl.textContent = value;
+          pillEl.textContent = "Collected";
+          pillEl.className = "state-pill is-collected";
+        } else {
+          valEl.textContent = "Not provided yet";
+          pillEl.textContent = "Missing";
+          pillEl.className = "state-pill is-missing";
+        }
+      }
+
+      updateField(custNameVal, custNamePill, customerState.name);
+      updateField(custPhoneVal, custPhonePill, customerState.phone);
+      updateField(custAddressVal, custAddressPill, customerState.address);
+      customerProgress.textContent = `${count} / 3 Collected`;
+    }
+
+    function guessToolUsed(userText, replyText) {
+      const combined = (String(userText || "") + " " + String(replyText || "")).toLowerCase();
+      if (/gmail|email|bill bhej|mail/.test(combined)) return "Gmail";
+      if (/calendar|reminder|due date|schedule|yaad/.test(combined)) return "Google Calendar";
+      if (/rate|price|qeemat|kitne ka|per kg|per litre/.test(combined)) return "get_rates";
+      if (/policy|timing|delivery|return|rule|time/.test(combined)) return "search_policy";
+      if (/udhaar|khata|credit|baqi|balance/.test(combined)) return "add_udhaar / get_udhaar";
+      if (/summary|daily|cash in hand|milk received|aaj ka/.test(combined)) return "add_daily_summary / get_daily_summary";
+      if (/bill|calculate|total|hisaab|multiply|sum/.test(combined)) return "Calculator";
+      if (/customer|save|naam|address|phone/.test(combined)) return "save_customer";
+      if (/market|latest|news|tavily|pakistan rate/.test(combined)) return "Tavily Search";
+      if (/wikipedia|nutrition|farq|benefit|history/.test(combined)) return "Wikipedia";
+      return "AI Agent";
+    }
+
+    function replyRequiresConfirmation(replyText) {
+      const lower = String(replyText || "").toLowerCase();
+      const mentionsAction = /\b(email|gmail|mail|reminder|calendar|schedule|event|invite)\b/.test(lower);
+      const asksConfirm = /\b(confirm|confirmation|tasdeeq|shall i|would you like|approve|bhej doon|bhejun|set kar doon|kar doon|reply yes|haan ya na)\b/.test(lower);
+      return mentionsAction || asksConfirm;
+    }
+
+    function userIsConfirming(userText) {
+      const lower = String(userText || "").trim().toLowerCase();
+      return /^(yes|haan|han|ji|confirm|ok|okay|sure|approve|send it|bhej do|kar do|set kar do|theek hai|done)\b/.test(lower);
+    }
+
+    function renderConfirmationInspector(state) {
+      confirmationState = state;
+      confirmBox.className = "confirm-status-box";
+
+      if (state === "awaiting") {
+        confirmBox.classList.add("is-awaiting");
+        confirmLabelText.textContent = "Reply asks user to confirm";
+        confirmStatusPill.textContent = "Awaiting Confirmation";
+        confirmStatusPill.className = "state-pill is-awaiting";
+      } else if (state === "confirmed") {
+        confirmBox.classList.add("is-confirmed");
+        confirmLabelText.textContent = "User approved action";
+        confirmStatusPill.textContent = "Confirmed";
+        confirmStatusPill.className = "state-pill is-confirmed";
+      } else {
+        confirmLabelText.textContent = "No pending action";
+        confirmStatusPill.textContent = "None";
+        confirmStatusPill.className = "state-pill is-none";
+      }
+    }
+
+    function updateRawJsonInspector(requestObj, responseObj) {
+      const payload = {
+        request: requestObj,
+        response: responseObj
+      };
+      lastExchangeJson = JSON.stringify(payload, null, 2);
+      jsonPre.textContent = lastExchangeJson;
+    }
+
+    function resetInspector() {
+      customerState = { name: "", phone: "", address: "" };
+      renderCustomerInspector();
+      lastToolReadout.textContent = "—";
+      latencyPill.textContent = "— ms";
+      renderConfirmationInspector("none");
+      lastExchangeJson = "";
+      jsonPre.textContent = "No request sent yet.";
+    }
+
+    /* =====================================================================
+       Mock / Offline Demo Mode Responder (Capstone-safe fallback)
+       ===================================================================== */
+    function generateMockReply(inputText) {
+      const q = inputText.toLowerCase();
+
+      if (q.includes("rate") || q.includes("price") || q.includes("qeemat")) {
+        return (
+          "Aaj ke taza **DairyFlow Shop Rates** (Demo Data):\n\n" +
+          "| Product | Unit | Rate (PKR) |\n" +
+          "| :--- | :--- | ---: |\n" +
+          "| Fresh Milk (Buffalo) | 1 Litre | 230 |\n" +
+          "| Dahi (Yogurt) | 1 Kg | 260 |\n" +
+          "| Desi Ghee | 1 Kg | 3,400 |\n" +
+          "| Makhan (Butter) | 1 Kg | 2,200 |\n\n" +
+          "Agar kisi product ka bill banana ho to quantity bata dein."
+        );
+      }
+
+      if (q.includes("policy") || q.includes("timing") || q.includes("delivery") || q.includes("return")) {
+        return (
+          "**DairyFlow Shop Policy** (Demo PDF RAG):\n" +
+          "- **Shop Timing:** Rozana subah 6:00 AM se raat 10:00 PM tak.\n" +
+          "- **Home Delivery:** Subah 7:00–9:30 AM aur shaam 5:30–8:00 PM (Rs. 500+ order par free).\n" +
+          "- **Payment:** Cash, JazzCash, EasyPaisa aur approved customers ke liye monthly khata.\n" +
+          "- **Return Rule:** Kharab milk ya dahi usi din 2 ghante ke andar wapis ya replace karwa sakte hain."
+        );
+      }
+
+      if (q.includes("udhaar") || q.includes("khata")) {
+        return (
+          "**Walk-in Customers Udhaar Khata** (Demo Data):\n\n" +
+          "| Customer | Phone | Balance (PKR) | Due Date |\n" +
+          "| :--- | :--- | ---: | :--- |\n" +
+          "| Usman Tariq | 0301-4455120 | 1,850 | 25 Dec |\n" +
+          "| Bilal Ahmed | 0321-7788234 | 920 | 22 Dec |\n" +
+          "| Ayesha Khan | 0333-5566789 | 2,400 | 30 Dec |\n\n" +
+          "**Total Udhaar:** Rs. 5,170. Kisi customer ka balance update karna ho to batayein."
+        );
+      }
+
+      if (q.includes("summary") || q.includes("daily") || q.includes("sales")) {
+        return (
+          "**Aaj ka Daily Summary** (Demo Data):\n" +
+          "- **Milk Received:** 185 Litres\n" +
+          "- **Total Milk Sold:** 168 Litres (17 L remaining)\n" +
+          "- **Dahi / Ghee / Makhan Sales:** Rs. 14,600\n" +
+          "- **Credit (Udhaar) Today:** Rs. 2,150\n" +
+          "- **Cash in Hand:** **Rs. 51,090**"
+        );
+      }
+
+      if (q.includes("bill") || q.includes("calculate") || q.includes("hisaab")) {
+        return (
+          "Bilkul! Sample **Bill Calculation** (Demo):\n" +
+          "- 2 Litre Fresh Milk × Rs. 230 = **Rs. 460**\n" +
+          "- 1 Kg Dahi × Rs. 260 = **Rs. 260**\n" +
+          "- 0.5 Kg Makhan × Rs. 2,200 = **Rs. 1,100**\n" +
+          "- **Total Bill:** **Rs. 1,820**\n\n" +
+          "Apni exact quantities bhej dein, main foran calculate kar dunga."
+        );
+      }
+
+      if (q.includes("email") || q.includes("gmail") || q.includes("reminder") || q.includes("calendar")) {
+        return (
+          "Main ne draft tayar kar liya hai (Demo Mode — nothing sent):\n" +
+          "- **Action:** Calendar Reminder / Bill Email\n" +
+          "- **Details:** Payment follow-up for DairyFlow customer\n\n" +
+          "Kya aap **confirm** karte hain ke main yeh email / reminder schedule kar doon? (Reply *Yes* to confirm.)"
+        );
+      }
+
+      if (q.includes("customer") || q.includes("save") || q.includes("naam")) {
+        return (
+          "Naye customer ko save karne ke liye yeh details share kar dein:\n" +
+          "- **Name**\n" +
+          "- **Phone Number** (e.g. 0300-1234567)\n" +
+          "- **Address**\n" +
+          "- Optional note (daily milk quantity ya preference)"
+        );
+      }
+
+      if (q.includes("market") || q.includes("tavily")) {
+        return (
+          "**Dairy Market Snapshot** (Demo Search):\n" +
+          "- Lahore / Punjab retail fresh buffalo milk average: **Rs. 220 – 240 / Litre**\n" +
+          "- Desi ghee wholesale trend: stable around **Rs. 3,100 – 3,500 / Kg**\n" +
+          "- Winter demand for pure desi ghee & makhan is slightly higher this week."
+        );
+      }
+
+      if (q.includes("farq") || q.includes("nutrition") || q.includes("wikipedia")) {
+        return (
+          "**Makhan vs Desi Ghee** (Demo Knowledge):\n" +
+          "- **Makhan (Butter):** Fresh cream churn karke banta hai, isme water (~16%) aur milk solids hote hain.\n" +
+          "- **Desi Ghee (Clarified Butter):** Makhan ko dheemi aanch par paka kar moisture aur solids nikal diye jate hain — shelf life zyada hoti hai aur smoke point bhi high hota hai."
+        );
+      }
+
+      if (userIsConfirming(inputText)) {
+        return "Shukriya! Aap ki **confirmation** record kar li gayi hai (Demo Mode me koi real email ya calendar invite send nahi hua).";
+      }
+
+      return (
+        "Demo Mode active hai! Aap yeh pooch sakte hain:\n" +
+        "- **Sab rates** (milk, dahi, desi ghee, makhan)\n" +
+        "- **Shop timing / policy**\n" +
+        "- **Udhaar khata**\n" +
+        "- **Aaj ka summary**\n" +
+        "- **Bill calculate karo** ya **email reminder**"
+      );
+    }
+
+    /* =====================================================================
+       Page Navigation & Settings Drawer Controls
+       ===================================================================== */
+    function switchPage(target) {
+      const showServices = target === "services";
+      tabServices.classList.toggle("is-active", showServices);
+      tabServices.setAttribute("aria-selected", String(showServices));
+      pageServices.classList.toggle("is-active", showServices);
+
+      tabDesk.classList.toggle("is-active", !showServices);
+      tabDesk.setAttribute("aria-selected", String(!showServices));
+      pageDesk.classList.toggle("is-active", !showServices);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!showServices) {
+        setTimeout(() => {
+          scrollToBottom();
+        }, 60);
+      }
+    }
+
+    function openDeskWithPrefill(promptText) {
+      switchPage("desk");
+      chatInput.value = promptText;
+      autoResizeInput();
+      chatInput.focus();
+      chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length);
+
+      chatForm.classList.remove("is-prefilled");
+      void chatForm.offsetWidth;
+      chatForm.classList.add("is-prefilled");
+      setTimeout(() => chatForm.classList.remove("is-prefilled"), 1100);
+    }
+
+    function renderToolMatrix() {
+      toolMatrix.innerHTML = "";
+      MCP_TOOLS.forEach((tool) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "tool-card";
+        card.innerHTML = `
+          <span class="tool-icon" aria-hidden="true">${tool.icon}</span>
+          <span class="tool-content">
+            <span class="tool-top">
+              <span class="tool-name">${escapeHtml(tool.name)}</span>
+              <span class="tool-status">
+                <span class="active-dot" aria-hidden="true"></span>
+                <span>Active</span>
+              </span>
+            </span>
+            <p class="tool-desc">${escapeHtml(tool.desc)}</p>
+          </span>
+        `;
+        card.addEventListener("click", () => openDeskWithPrefill(tool.prompt));
+        toolMatrix.appendChild(card);
+      });
+    }
+
+    function renderQuickChips() {
+      quickChips.innerHTML = "";
+      QUICK_CHIPS.forEach((label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          if (isLoading) return;
+          sendMessage(label);
+        });
+        quickChips.appendChild(btn);
+      });
+    }
+
+    /* =====================================================================
+       Chat Rendering
+       ===================================================================== */
+    function appendUserBubble(text) {
+      const row = document.createElement("div");
+      row.className = "msg-row is-user";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.innerHTML = escapeHtml(text).replace(/\n/g, "<br />");
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      time.textContent = formatTime(new Date());
+
+      row.appendChild(bubble);
+      row.appendChild(time);
+      chatThread.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendAssistantBubble(text, showConfirmBadge) {
+      const row = document.createElement("div");
+      row.className = "msg-row is-assistant";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble md-body";
+
+      if (showConfirmBadge) {
+        const badge = document.createElement("div");
+        badge.className = "confirm-badge";
+        badge.innerHTML = `
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Confirmation Required</span>
+        `;
+        bubble.appendChild(badge);
+      }
+
+      const content = document.createElement("div");
+      content.innerHTML = renderMarkdown(text);
+      bubble.appendChild(content);
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      time.textContent = "DairyFlow Assistant · " + formatTime(new Date());
+
+      row.appendChild(bubble);
+      row.appendChild(time);
+      chatThread.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendErrorBubble(reason, failedText) {
+      const row = document.createElement("div");
+      row.className = "msg-row is-error";
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.innerHTML = `
+        <div class="error-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>Request failed</span>
+        </div>
+        <p class="error-desc">${escapeHtml(reason)}</p>
+      `;
+
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "retry-btn";
+      retryBtn.innerHTML = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Retry</span>
+      `;
+      retryBtn.addEventListener("click", () => {
+        if (isLoading) return;
+        row.remove();
+        sendMessage(failedText || lastFailedMessage, { isRetry: true });
+      });
+
+      bubble.appendChild(retryBtn);
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      time.textContent = formatTime(new Date());
+
+      row.appendChild(bubble);
+      row.appendChild(time);
+      chatThread.appendChild(row);
+      scrollToBottom();
+    }
+
+    function showTyping() {
+      hideTyping();
+      const row = document.createElement("div");
+      row.className = "msg-row is-typing";
+      row.innerHTML = `
+        <div class="typing-bubble">
+          <div class="typing-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="typing-label">Thinking...</span>
+        </div>
+      `;
+      typingRowEl = row;
+      chatThread.appendChild(row);
+      scrollToBottom();
+    }
+
+    function hideTyping() {
+      if (typingRowEl && typingRowEl.parentNode) {
+        typingRowEl.parentNode.removeChild(typingRowEl);
+      }
+      typingRowEl = null;
+    }
+
+    function setLoading(loading) {
+      isLoading = loading;
+      chatInput.disabled = loading;
+      sendBtn.disabled = loading || chatInput.value.trim() === "";
+      chatForm.classList.toggle("is-disabled", loading);
+      document.querySelectorAll(".chip-btn, .retry-btn").forEach((b) => {
+        b.disabled = loading;
+      });
+    }
+
+    function autoResizeInput() {
+      chatInput.style.height = "auto";
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+      sendBtn.disabled = isLoading || chatInput.value.trim() === "";
+    }
+
+    /* =====================================================================
+       Send Message (Live Webhook POST or Mock / Offline Demo Mode)
+       Payload: ONLY { "chatInput": "...", "sessionId": "..." }
+       ===================================================================== */
+    async function sendMessage(rawText, options = {}) {
+      const text = String(rawText || "").trim();
+      if (!text || isLoading) return;
+
+      const isRetry = Boolean(options.isRetry);
+      if (!isRetry) {
+        appendUserBubble(text);
+        detectCustomerDetails(text);
+      }
+      lastFailedMessage = text;
+
+      chatInput.value = "";
+      autoResizeInput();
+      setLoading(true);
+      showTyping();
+
+      const requestBody = {
+        chatInput: text,
+        sessionId: sessionId
+      };
+
+      const targetUrl = (webhookUrl || DEFAULT_WEBHOOK_URL).trim();
+      const startedAt = performance.now();
+
+      const controller = new AbortController();
+      activeAbortController = controller;
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+      try {
+        let replyText = "";
+        let rawResponsePayload = null;
+        let statusCode = 200;
+
+        if (mockMode) {
+          // Simulated short delay for realistic demo feel
+          await new Promise((resolve) => setTimeout(resolve, 420));
+          if (activeAbortController !== controller) return;
+          replyText = generateMockReply(text);
+          rawResponsePayload = { reply: replyText };
+        } else {
+          const response = await fetch(targetUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(requestBody),
+            signal: controller.signal
+          });
+
+          clearTimeout(timeoutId);
+          if (activeAbortController !== controller) return;
+
+          statusCode = response.status;
+          const rawTextBody = await response.text();
+
+          if (!response.ok) {
+            updateRawJsonInspector(
+              { url: targetUrl, method: "POST", mode: "live", body: requestBody },
+              { status: statusCode, body: rawTextBody || "(empty)" }
+            );
+            throw new Error(
+              rawTextBody
+                ? `Webhook returned HTTP ${statusCode}: ${rawTextBody.slice(0, 160)}`
+                : `Webhook returned HTTP ${statusCode}. Turn on Mock Mode in Settings to demo offline.`
+            );
+          }
+
+          try {
+            const parsed = JSON.parse(rawTextBody);
+            rawResponsePayload = parsed;
+            if (parsed && typeof parsed === "object" && typeof parsed.reply === "string") {
+              replyText = parsed.reply;
+            } else if (parsed && typeof parsed === "object" && parsed.reply !== undefined && parsed.reply !== null) {
+              replyText = String(parsed.reply);
+            } else if (parsed && typeof parsed === "object" && typeof parsed.output === "string") {
+              replyText = parsed.output;
+            } else if (parsed && typeof parsed === "object" && typeof parsed.message === "string") {
+              replyText = parsed.message;
+            } else {
+              replyText = rawTextBody;
+            }
+          } catch (e) {
+            // Response is not JSON — show raw text
+            replyText = rawTextBody;
+            rawResponsePayload = rawTextBody;
+          }
+        }
+
+        clearTimeout(timeoutId);
+        const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+
+        hideTyping();
+
+        const needsConfirmation = replyRequiresConfirmation(replyText);
+        if (needsConfirmation) {
+          renderConfirmationInspector("awaiting");
+        } else if (confirmationState === "awaiting" && userIsConfirming(text)) {
+          renderConfirmationInspector("confirmed");
+        } else if (confirmationState !== "none" && !userIsConfirming(text)) {
+          renderConfirmationInspector("none");
+        }
+
+        const guessedTool = guessToolUsed(text, replyText);
+        lastToolReadout.textContent = guessedTool;
+        latencyPill.textContent = `${latencyMs} ms`;
+
+        updateRawJsonInspector(
+          {
+            url: mockMode ? "mock://offline-demo" : targetUrl,
+            method: "POST",
+            mode: mockMode ? "mock" : "live",
+            body: requestBody
+          },
+          {
+            status: statusCode,
+            latencyMs: latencyMs,
+            data: rawResponsePayload
+          }
+        );
+
+        appendAssistantBubble(
+          replyText.trim() || "Empty response received from webhook.",
+          needsConfirmation
+        );
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (activeAbortController !== controller) return;
+
+        const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+        latencyPill.textContent = `${latencyMs} ms`;
+        hideTyping();
+
+        let reason = "Could not reach the webhook URL. Check network/CORS or enable Mock Mode in Settings.";
+        if (err && err.name === "AbortError") {
+          reason = "Request timed out after 60 seconds. Click Retry to try again.";
+        } else if (err && err.message && err.message.startsWith("Webhook returned")) {
+          reason = err.message;
+        }
+
+        updateRawJsonInspector(
+          { url: targetUrl, method: "POST", mode: "live", body: requestBody },
+          { error: reason, latencyMs: latencyMs }
+        );
+
+        appendErrorBubble(reason, text);
+      } finally {
+        if (activeAbortController === controller) {
+          activeAbortController = null;
+          setLoading(false);
+          if (window.matchMedia("(min-width: 961px)").matches) {
+            chatInput.focus();
+          }
+        }
+      }
+    }
+
+    function clearChat() {
+      if (activeAbortController) {
+        const abortTarget = activeAbortController;
+        activeAbortController = null;
+        abortTarget.abort();
+      }
+      hideTyping();
+      chatThread.innerHTML = "";
+      lastFailedMessage = "";
+      resetInspector();
+      appendAssistantBubble(WELCOME_MESSAGE, false);
+      setLoading(false);
+      autoResizeInput();
+    }
+
+    /* =====================================================================
+       Event Wiring
+       ===================================================================== */
+    tabServices.addEventListener("click", () => switchPage("services"));
+    tabDesk.addEventListener("click", () => switchPage("desk"));
+    heroOpenDeskBtn.addEventListener("click", () => switchPage("desk"));
+    footerOpenDeskBtn.addEventListener("click", () => switchPage("desk"));
+
+    settingsToggleBtn.addEventListener("click", () => {
+      const isOpen = settingsDrawer.classList.toggle("is-open");
+      settingsToggleBtn.classList.toggle("is-open", isOpen);
+      settingsToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    webhookUrlInput.addEventListener("input", () => {
+      const val = webhookUrlInput.value.trim();
+      webhookUrl = val || DEFAULT_WEBHOOK_URL;
+      safeSetStorage(STORAGE_KEYS.webhookUrl, webhookUrl);
+      flashSettingsNote("Webhook URL saved");
+    });
+
+    resetWebhookBtn.addEventListener("click", () => {
+      webhookUrl = DEFAULT_WEBHOOK_URL;
+      webhookUrlInput.value = webhookUrl;
+      safeSetStorage(STORAGE_KEYS.webhookUrl, webhookUrl);
+      flashSettingsNote("Reset to default URL");
+    });
+
+    newSessionBtn.addEventListener("click", () => {
+      sessionId = generateSessionId();
+      sessionIdInput.value = sessionId;
+      safeSetStorage(STORAGE_KEYS.sessionId, sessionId);
+      resetInspector();
+      flashSettingsNote("New session created");
+    });
+
+    mockModeToggle.addEventListener("change", () => {
+      mockMode = mockModeToggle.checked;
+      safeSetStorage(STORAGE_KEYS.mockMode, String(mockMode));
+      syncSettingsUI();
+      flashSettingsNote(mockMode ? "Mock Mode enabled" : "Live webhook mode enabled");
+    });
+
+    clearChatBtn.addEventListener("click", clearChat);
+
+    jsonToggleBtn.addEventListener("click", () => {
+      const isOpen = jsonDrawer.classList.toggle("is-open");
+      jsonToggleBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    copyJsonBtn.addEventListener("click", async () => {
+      const content = lastExchangeJson || jsonPre.textContent;
+      try {
+        await navigator.clipboard.writeText(content);
+        copyJsonBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyJsonBtn.textContent = "Copy JSON";
+        }, 1400);
+      } catch (e) {
+        copyJsonBtn.textContent = "Copy failed";
+        setTimeout(() => {
+          copyJsonBtn.textContent = "Copy JSON";
+        }, 1400);
+      }
+    });
+
+    chatInput.addEventListener("input", autoResizeInput);
+
+    chatInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        if (!isLoading && chatInput.value.trim() !== "") {
+          sendMessage(chatInput.value);
+        }
+      }
+    });
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!isLoading && chatInput.value.trim() !== "") {
+        sendMessage(chatInput.value);
+      }
+    });
+
+    /* =====================================================================
+       Boot
+       ===================================================================== */
+    syncSettingsUI();
+    renderToolMatrix();
+    renderQuickChips();
+    renderCustomerInspector();
+    appendAssistantBubble(WELCOME_MESSAGE, false);
+    autoResizeInput();
+  </script>
+</body>
+</html>
