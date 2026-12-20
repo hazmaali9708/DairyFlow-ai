@@ -76,23 +76,7 @@ Respond to Webhook → { "reply": "..." }
 
 ---
 
-## 📁 Project Structure
 
-```
-dairyflow-ai/
-├── README.md
-├── frontend/
-│   └── index.html
-├── workflows/
-│   ├── mcp-server-workflow.json
-│   └── agent-workflow.json
-├── docs/
-│   ├── proposal.pdf
-│   └── screenshots/
-└── .gitignore
-```
-
----
 
 ## 🚀 Setup
 
